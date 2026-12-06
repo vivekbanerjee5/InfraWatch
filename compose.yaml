@@ -1,0 +1,12 @@
+services:
+  infrawatch:
+    build: .
+    ports:
+      - "5000:5000"
+    volumes:
+      - ./infrawatch.db:/app/infrawatch.db
+      - ./incidents.log:/app/incidents.log
+      - ./incident_state.txt:/app/incident_state.txt
+      - ./recovery_state.txt:/app/recovery_state.txt
+      - ./health_report.txt:/app/health_report.txt
+    restart: unless-stopped

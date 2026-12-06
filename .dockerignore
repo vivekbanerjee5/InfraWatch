@@ -1,0 +1,11 @@
+venv/
+__pycache__/
+*.pyc
+.git/
+*.db
+*.log
+*_backup.sh
+*_before_*.py
+incident_state.txt
+recovery_state.txt
+health_report.txt

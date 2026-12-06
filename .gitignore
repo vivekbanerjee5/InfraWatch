@@ -1,0 +1,24 @@
+# Python environment
+venv/
+__pycache__/
+*.pyc
+
+# Local database and runtime data
+*.db
+*.log
+incident_state.txt
+recovery_state.txt
+health_report.txt
+
+# Backup files
+*_backup.sh
+*_before_*.py
+*_before_*.html
+
+# Environment secrets
+.env
+
+# Editor and OS files
+.vscode/
+.DS_Store
+*_backup.html

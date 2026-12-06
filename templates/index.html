@@ -1,0 +1,1129 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>InfraWatch | Infrastructure Monitoring</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0b1120;
+            color: #e5e7eb;
+            font-family: Arial, sans-serif;
+            padding: 25px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 27px;
+            color: #60a5fa;
+        }
+
+        .subtitle {
+            color: #94a3b8;
+            margin-top: 7px;
+            font-size: 14px;
+        }
+
+        .refresh {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        h2 {
+            font-size: 18px;
+            margin: 25px 0 15px;
+        }
+
+        .status-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+        }
+
+        .card, .chart-card, .incident-card {
+            background: #172033;
+            border: 1px solid #263449;
+            border-radius: 12px;
+            padding: 20px;
+        }
+
+        .component {
+            color: #94a3b8;
+            font-size: 13px;
+            margin-bottom: 15px;
+        }
+
+        .metric {
+            font-size: 25px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+
+        .status {
+            font-size: 12px;
+            font-weight: bold;
+            padding: 6px 10px;
+            border-radius: 20px;
+            display: inline-block;
+        }
+
+        .NORMAL {
+            color: #4ade80;
+            background: #123524;
+        }
+
+        .WARNING {
+            color: #facc15;
+            background: #423510;
+        }
+
+        .CRITICAL {
+            color: #f87171;
+            background: #451d24;
+        }
+
+        .UNKNOWN {
+            color: #cbd5e1;
+            background: #334155;
+        }
+
+        .timestamp {
+            color: #64748b;
+            font-size: 11px;
+            margin-top: 13px;
+        }
+
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 18px;
+        }
+
+        .chart-card {
+            min-height: 300px;
+        }
+
+        .chart-card h3 {
+            font-size: 15px;
+            margin-bottom: 20px;
+        }
+
+        .chart-container {
+            height: 220px;
+            position: relative;
+        }
+
+        .diagnosis-output {
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.8;
+            font-family: monospace;
+        }
+
+        .diagnosis-card {
+            background: #172033;
+            border: 1px solid #263449;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 15px;
+        }
+
+        .diagnosis-output.error {
+            color: #f87171;
+        }
+
+
+        .diagnosis-summary {
+            background: #172033;
+            border: 1px solid #263449;
+            border-radius: 12px;
+            padding: 22px;
+            margin-bottom: 16px;
+        }
+
+        .diagnosis-health {
+            font-size: 25px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .diagnosis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .diagnosis-stat {
+            background: #0b1120;
+            border: 1px solid #263449;
+            border-radius: 9px;
+            padding: 14px;
+        }
+
+        .diagnosis-stat strong {
+            display: block;
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .diagnosis-stat span {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .diagnosis-findings {
+            display: grid;
+            gap: 12px;
+        }
+
+        .finding {
+            background: #172033;
+            border: 1px solid #263449;
+            border-left: 4px solid #64748b;
+            border-radius: 9px;
+            padding: 17px;
+        }
+
+        .finding.warning {
+            border-left-color: #eab308;
+        }
+
+        .finding.critical {
+            border-left-color: #ef4444;
+        }
+
+        .finding.normal {
+            border-left-color: #22c55e;
+        }
+
+        .finding h3 {
+            font-size: 14px;
+            margin-bottom: 9px;
+        }
+
+        .finding p {
+            color: #94a3b8;
+            font-size: 13px;
+            line-height: 1.7;
+            margin-top: 5px;
+        }
+
+
+
+        .incident-summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+            gap: 12px;
+            margin: 16px 0;
+        }
+
+        .incident-stat {
+            background: #172033;
+            border: 1px solid #263449;
+            border-radius: 10px;
+            padding: 17px;
+        }
+
+        .incident-stat strong {
+            display: block;
+            font-size: 25px;
+            margin-bottom: 6px;
+        }
+
+        .incident-stat span {
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .incident-filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 18px 0;
+        }
+
+        .incident-filters label {
+            display: grid;
+            gap: 7px;
+            color: #94a3b8;
+            font-size: 12px;
+        }
+
+        .incident-filters select {
+            min-width: 175px;
+            padding: 10px;
+            color: #e2e8f0;
+            background: #172033;
+            border: 1px solid #334155;
+            border-radius: 7px;
+        }
+
+        .incident-list {
+            display: grid;
+            gap: 12px;
+        }
+
+        .incident-item {
+            background: #172033;
+            border: 1px solid #263449;
+            border-left: 4px solid #64748b;
+            border-radius: 9px;
+            padding: 15px;
+        }
+
+        .incident-item.critical { border-left-color: #ef4444; }
+        .incident-item.warning { border-left-color: #eab308; }
+        .incident-item.resolved { border-left-color: #22c55e; }
+        .incident-item.test { opacity: 0.8; }
+
+        .incident-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 9px;
+        }
+
+        .incident-component {
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .incident-badge {
+            display: inline-block;
+            padding: 4px 9px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: bold;
+            background: #334155;
+        }
+
+        .incident-badge.critical { background: #7f1d1d; color: #fecaca; }
+        .incident-badge.warning { background: #713f12; color: #fde68a; }
+        .incident-badge.resolved { background: #14532d; color: #bbf7d0; }
+        .incident-badge.test { background: #334155; color: #cbd5e1; }
+
+        .incident-description {
+            color: #cbd5e1;
+            font-size: 13px;
+            line-height: 1.6;
+            overflow-wrap: anywhere;
+        }
+
+        .incident-time {
+            color: #94a3b8;
+            font-size: 11px;
+            margin-top: 9px;
+        }
+
+        .incident-group-title {
+            color: #94a3b8;
+            font-size: 12px;
+            margin: 16px 0 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.7px;
+        }
+
+        .incident-card {
+            margin-top: 15px;
+        }
+
+        .incident-item {
+            padding: 12px 0;
+            border-bottom: 1px solid #263449;
+            font-size: 13px;
+            color: #cbd5e1;
+            overflow-wrap: anywhere;
+        }
+
+        .incident-item:last-child {
+            border-bottom: none;
+        }
+
+        .empty {
+            color: #94a3b8;
+            font-size: 13px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 35px;
+            color: #64748b;
+            font-size: 12px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 15px;
+            }
+
+            h1 {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div>
+        <h1>InfraWatch</h1>
+        <p class="subtitle">
+            Infrastructure Monitoring & Incident Analysis
+        </p>
+    </div>
+
+    <div class="refresh" id="last-refresh">
+        Loading monitoring data...
+    </div>
+</header>
+
+
+<h2>Component Health</h2>
+
+<div class="status-grid" id="status-grid">
+    <p class="empty">Loading component status...</p>
+</div>
+
+
+<h2>Historical Monitoring</h2>
+
+<div class="charts-grid">
+
+    <div class="chart-card">
+        <h3>CPU Usage (%)</h3>
+        <div class="chart-container">
+            <canvas id="cpuChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3>RAM Usage (%)</h3>
+        <div class="chart-container">
+            <canvas id="ramChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3>Disk Usage (%)</h3>
+        <div class="chart-container">
+            <canvas id="diskChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3>Network Latency (ms)</h3>
+        <div class="chart-container">
+            <canvas id="latencyChart"></canvas>
+        </div>
+    </div>
+
+    <div class="chart-card">
+        <h3>Packet Loss (%)</h3>
+        <div class="chart-container">
+            <canvas id="packetChart"></canvas>
+        </div>
+    </div>
+
+</div>
+
+
+<h2>System Diagnosis & Recommendations</h2>
+
+<div id="diagnosis-output">
+    <p class="empty">Loading system diagnosis...</p>
+</div>
+
+<h2>Recent Incident History</h2>
+
+<div class="incident-summary">
+    <div class="incident-stat">
+        <strong id="total-incidents">0</strong>
+        <span>Total incident starts</span>
+    </div>
+    <div class="incident-stat">
+        <strong id="active-incidents">0</strong>
+        <span>Active incidents</span>
+    </div>
+    <div class="incident-stat">
+        <strong id="resolved-incidents">0</strong>
+        <span>Resolved incidents</span>
+    </div>
+</div>
+
+<div class="incident-filters">
+    <label>
+        Component
+        <select id="incident-component-filter">
+            <option value="ALL">All components</option>
+            <option value="CPU">CPU</option>
+            <option value="RAM">RAM</option>
+            <option value="DISK">DISK</option>
+            <option value="NETWORK">NETWORK</option>
+            <option value="DNS">DNS</option>
+            <option value="HTTP">HTTP</option>
+            <option value="TEST">Test records</option>
+        </select>
+    </label>
+
+    <label>
+        Severity
+        <select id="incident-severity-filter">
+            <option value="ALL">All severities</option>
+            <option value="CRITICAL">Critical</option>
+            <option value="WARNING">Warning</option>
+            <option value="RESOLVED">Resolved</option>
+        </select>
+    </label>
+</div>
+
+
+<div class="incident-list" id="incident-list">
+    <p class="empty">Loading incidents...</p>
+</div>
+
+
+<footer>
+    InfraWatch | Infrastructure Monitoring Project
+</footer>
+
+
+<script>
+
+const components = ["CPU", "RAM", "DISK", "NETWORK", "DNS", "HTTP"];
+
+const chartInstances = {};
+
+
+function escapeHTML(value) {
+    return String(value).replace(/[&<>"']/g, character => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+    })[character]);
+}
+
+
+function formatMetric(component, data) {
+    const value = Number(data.metric_value);
+
+    if (!Number.isFinite(value)) {
+        return "No reading";
+    }
+
+    switch (data.metric_name) {
+        case "cpu_usage_percent":
+        case "ram_usage_percent":
+        case "disk_usage_percent":
+            return value.toFixed(1) + "%";
+
+        case "average_latency_ms":
+            return value.toFixed(2) + " ms";
+
+        case "packet_loss_percent":
+            return value.toFixed(1) + "% loss";
+
+        case "resolution_success":
+            return value === 1 ? "Successful" : "Failed";
+
+        case "http_status_code":
+            return "HTTP " + value.toFixed(0);
+
+        default:
+            return value.toFixed(2);
+    }
+}
+
+
+async function loadStatus() {
+
+    const response = await fetch("/api/status");
+
+    if (!response.ok) {
+        throw new Error("Status API unavailable");
+    }
+
+    const data = await response.json();
+
+    const grid = document.getElementById("status-grid");
+
+    grid.innerHTML = "";
+
+    components.forEach(component => {
+
+        const item = data[component];
+
+        const status = item
+            ? item.status
+            : "UNKNOWN";
+
+        const card = document.createElement("div");
+
+        card.className = "card";
+
+        card.innerHTML = `
+            <div class="component">${component}</div>
+
+            <div class="metric">
+                ${item ? escapeHTML(formatMetric(component, item)) : "No data"}
+            </div>
+
+            <span class="status ${escapeHTML(status)}">
+                ${escapeHTML(status)}
+            </span>
+
+            <div class="timestamp">
+                ${item ? "Recorded: " + escapeHTML(item.timestamp) : "No recorded reading"}
+            </div>
+        `;
+
+        grid.appendChild(card);
+    });
+}
+
+
+function createChart(canvasId, label, records, component, metricName) {
+
+    const filtered = records
+        .filter(item =>
+            item.component === component &&
+            item.metric_name === metricName
+        )
+        .reverse();
+
+    const labels = filtered.map(item =>
+        item.timestamp.slice(11, 19)
+    );
+
+    const values = filtered.map(item =>
+        Number(item.metric_value)
+    );
+
+    if (chartInstances[canvasId]) {
+        chartInstances[canvasId].destroy();
+    }
+
+    chartInstances[canvasId] = new Chart(
+        document.getElementById(canvasId),
+        {
+            type: "line",
+
+            data: {
+                labels: labels,
+
+                datasets: [{
+                    label: label,
+                    data: values,
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: false,
+                    pointRadius: 3
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: "#cbd5e1"
+                        }
+                    }
+                },
+
+                scales: {
+                    x: {
+                        ticks: {
+                            color: "#94a3b8",
+                            maxTicksLimit: 6
+                        },
+                        grid: {
+                            color: "#263449"
+                        }
+                    },
+
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            color: "#94a3b8"
+                        },
+                        grid: {
+                            color: "#263449"
+                        }
+                    }
+                }
+            }
+        }
+    );
+}
+
+
+async function loadHistory() {
+
+    const response = await fetch("/api/history");
+
+    if (!response.ok) {
+        throw new Error("History API unavailable");
+    }
+
+    const records = await response.json();
+
+    createChart(
+        "cpuChart",
+        "CPU Usage",
+        records,
+        "CPU",
+        "cpu_usage_percent"
+    );
+
+    createChart(
+        "ramChart",
+        "RAM Usage",
+        records,
+        "RAM",
+        "ram_usage_percent"
+    );
+
+    createChart(
+        "diskChart",
+        "Disk Usage",
+        records,
+        "DISK",
+        "disk_usage_percent"
+    );
+
+    createChart(
+        "latencyChart",
+        "Network Latency",
+        records,
+        "NETWORK",
+        "average_latency_ms"
+    );
+
+    createChart(
+        "packetChart",
+        "Packet Loss",
+        records,
+        "NETWORK",
+        "packet_loss_percent"
+    );
+}
+
+
+async function loadDiagnosis() {
+
+    const container = document.getElementById("diagnosis-output");
+
+    try {
+        const response = await fetch("/api/diagnosis");
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.error || data.output || "Diagnosis unavailable");
+        }
+
+        const lines = data.output.split("\n");
+        const states = {};
+        const findings = [];
+        let totalIncidents = 0;
+        let currentFinding = null;
+
+        lines.forEach(line => {
+
+            const stateMatch = line.match(
+                /^(CPU|RAM|DISK|NETWORK|DNS|HTTP): (NORMAL|WARNING|CRITICAL)$/
+            );
+
+            if (stateMatch) {
+                states[stateMatch[1]] = stateMatch[2];
+            }
+
+            const totalMatch = line.match(
+                /Total incident starts recorded:\s*(\d+)/
+            );
+
+            if (totalMatch) {
+                totalIncidents = Number(totalMatch[1]);
+            }
+
+            if (line.startsWith("- ")) {
+                currentFinding = {
+                    title: line.substring(2).trim(),
+                    details: []
+                };
+
+                findings.push(currentFinding);
+
+            } else if (currentFinding && line.startsWith("  ")) {
+                const detail = line.trim();
+
+                if (detail) {
+                    currentFinding.details.push(detail);
+                }
+            }
+        });
+
+        const values = Object.values(states);
+
+        const criticalCount = values.filter(
+            value => value === "CRITICAL"
+        ).length;
+
+        const warningCount = values.filter(
+            value => value === "WARNING"
+        ).length;
+
+        const normalCount = values.filter(
+            value => value === "NORMAL"
+        ).length;
+
+        let overallStatus = "NORMAL";
+        let healthText = "All systems operational";
+
+        if (criticalCount > 0) {
+            overallStatus = "CRITICAL";
+            healthText = "Critical issues detected";
+        } else if (warningCount > 0) {
+            overallStatus = "WARNING";
+            healthText = "Some components need attention";
+        }
+
+        const componentHTML = Object.entries(states).map(
+            ([name, status]) => `
+                <div class="diagnosis-stat">
+                    <span>${escapeHTML(name)}</span>
+                    <strong class="${escapeHTML(status)}">
+                        ${escapeHTML(status)}
+                    </strong>
+                </div>
+            `
+        ).join("");
+
+        const findingHTML = findings.map(finding => {
+
+            const title = finding.title;
+            let severity = "normal";
+
+            if (/CRITICAL|UNRESOLVED/i.test(title)) {
+                severity = "critical";
+            } else if (
+                /WARNING|MISMATCH|RECURRENT|ELEVATED|DEGRADED/i.test(title)
+            ) {
+                severity = "warning";
+            }
+
+            const details = finding.details.map(detail => `
+                <p>${escapeHTML(detail)}</p>
+            `).join("");
+
+            return `
+                <div class="finding ${severity}">
+                    <h3>${escapeHTML(title)}</h3>
+                    ${details}
+                </div>
+            `;
+
+        }).join("");
+
+        container.innerHTML = `
+            <div class="diagnosis-summary">
+
+                <span class="status ${overallStatus}">
+                    ${overallStatus}
+                </span>
+
+                <div class="diagnosis-health">
+                    ${escapeHTML(healthText)}
+                </div>
+
+                <p class="subtitle">
+                    Current component health based on diagnosis state.
+                </p>
+
+                <div class="diagnosis-grid">
+                    ${componentHTML}
+
+                    <div class="diagnosis-stat">
+                        <strong>${normalCount}</strong>
+                        <span>Normal components</span>
+                    </div>
+
+                    <div class="diagnosis-stat">
+                        <strong>${warningCount}</strong>
+                        <span>Warning components</span>
+                    </div>
+
+                    <div class="diagnosis-stat">
+                        <strong>${criticalCount}</strong>
+                        <span>Critical components</span>
+                    </div>
+
+                    <div class="diagnosis-stat">
+                        <strong>${totalIncidents}</strong>
+                        <span>Historical incident starts</span>
+                    </div>
+                </div>
+            </div>
+
+            <h3 style="margin: 22px 0 13px;">
+                Diagnosis Findings & Recommendations
+            </h3>
+
+            <div class="diagnosis-findings">
+                ${findingHTML || `
+                    <div class="finding normal">
+                        <h3>No additional findings</h3>
+                        <p>No additional diagnosis findings were reported.</p>
+                    </div>
+                `}
+            </div>
+        `;
+
+    } catch (error) {
+
+        container.innerHTML = `
+            <div class="finding critical">
+                <h3>Diagnosis unavailable</h3>
+                <p>${escapeHTML(error.message)}</p>
+            </div>
+        `;
+    }
+}
+
+let allIncidentRecords = [];
+
+function parseIncident(line) {
+
+    const parts = line.split(" | ");
+
+    if (parts.length < 4) {
+        return {
+            timestamp: "",
+            component: "UNKNOWN",
+            severity: "UNKNOWN",
+            description: line,
+            test: false
+        };
+    }
+
+    const component = parts[1].trim();
+    const severity = parts[2].trim().toUpperCase();
+
+    return {
+        timestamp: parts[0].trim(),
+        component,
+        severity,
+        description: parts.slice(3).join(" | ").trim(),
+        test: /^(TEST|TEST_)/i.test(component)
+    };
+}
+
+
+function updateIncidentSummary(records) {
+
+    const realRecords = records.filter(item => !item.test);
+
+    let totalStarts = 0;
+    let resolvedCount = 0;
+    const activeComponents = new Set();
+
+    // Process oldest to newest to calculate current active incidents.
+    [...realRecords].reverse().forEach(item => {
+
+        if (item.severity === "WARNING" || item.severity === "CRITICAL") {
+
+            totalStarts++;
+
+            if (!activeComponents.has(item.component)) {
+                activeComponents.add(item.component);
+            }
+
+        } else if (item.severity === "RESOLVED") {
+
+            resolvedCount++;
+            activeComponents.delete(item.component);
+        }
+    });
+
+    document.getElementById("total-incidents").textContent = totalStarts;
+    document.getElementById("active-incidents").textContent =
+        activeComponents.size;
+    document.getElementById("resolved-incidents").textContent =
+        resolvedCount;
+}
+
+
+function renderIncident(item) {
+
+    let severityClass = "unknown";
+
+    if (item.severity === "CRITICAL") severityClass = "critical";
+    else if (item.severity === "WARNING") severityClass = "warning";
+    else if (item.severity === "RESOLVED") severityClass = "resolved";
+
+    return `
+        <div class="incident-item ${severityClass} ${item.test ? "test" : ""}">
+            <div class="incident-top">
+                <span class="incident-component">
+                    ${escapeHTML(item.component)}
+                </span>
+
+                <div>
+                    <span class="incident-badge ${severityClass}">
+                        ${escapeHTML(item.severity)}
+                    </span>
+
+                    ${item.test
+                        ? '<span class="incident-badge test">TEST RECORD</span>'
+                        : ''}
+                </div>
+            </div>
+
+            <div class="incident-description">
+                ${escapeHTML(item.description)}
+            </div>
+
+            <div class="incident-time">
+                ${escapeHTML(item.timestamp)}
+            </div>
+        </div>
+    `;
+}
+
+
+function applyIncidentFilters() {
+
+    const componentFilter =
+        document.getElementById("incident-component-filter").value;
+
+    const severityFilter =
+        document.getElementById("incident-severity-filter").value;
+
+    const filtered = allIncidentRecords.filter(item => {
+
+        let componentMatch = true;
+
+        if (componentFilter === "TEST") {
+            componentMatch = item.test;
+        } else if (componentFilter !== "ALL") {
+            componentMatch = !item.test &&
+                item.component === componentFilter;
+        }
+
+        const severityMatch =
+            severityFilter === "ALL" ||
+            item.severity === severityFilter;
+
+        return componentMatch && severityMatch;
+    });
+
+    const realIncidents = filtered.filter(item => !item.test);
+    const testIncidents = filtered.filter(item => item.test);
+
+    let output = "";
+
+    if (realIncidents.length > 0) {
+        output += `
+            <h3 class="incident-group-title">Monitoring incidents</h3>
+            ${realIncidents.map(renderIncident).join("")}
+        `;
+    }
+
+    if (testIncidents.length > 0) {
+        output += `
+            <h3 class="incident-group-title">Development & test records</h3>
+            ${testIncidents.map(renderIncident).join("")}
+        `;
+    }
+
+    if (!output) {
+        output = '<p class="empty">No incidents match these filters.</p>';
+    }
+
+    document.getElementById("incident-list").innerHTML = output;
+}
+
+
+async function loadIncidents() {
+
+    const response = await fetch("/api/incidents");
+
+    if (!response.ok) {
+        throw new Error("Incident API unavailable");
+    }
+
+    const incidents = await response.json();
+
+    allIncidentRecords = incidents.map(parseIncident);
+
+    updateIncidentSummary(allIncidentRecords);
+    applyIncidentFilters();
+}
+
+
+// Register filters once.
+document.getElementById("incident-component-filter")
+    .addEventListener("change", applyIncidentFilters);
+
+document.getElementById("incident-severity-filter")
+    .addEventListener("change", applyIncidentFilters);
+
+
+async function refreshDashboard() {
+
+    try {
+        await Promise.all([
+            loadStatus(),
+            loadHistory(),
+            loadIncidents(),
+            loadDiagnosis()
+        ]);
+
+        document.getElementById("last-refresh").textContent =
+            "Last refreshed: " + new Date().toLocaleTimeString();
+
+    } catch (error) {
+
+        document.getElementById("last-refresh").textContent =
+            "Unable to refresh dashboard: " + error.message;
+
+    }
+}
+
+
+refreshDashboard();
+
+setInterval(refreshDashboard, 30000);
+
+</script>
+
+</body>
+</html>
