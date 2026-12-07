@@ -9,6 +9,12 @@ InfraWatch is a Linux-based infrastructure monitoring and incident analysis proj
 
 It monitors system resources and network services, records incidents, maintains monitoring history, and provides a web dashboard for visualizing system health and diagnosing potential problems.
 
+## Live Dashboard
+
+🌐 **Live Demo:** https://YOUR-RENDER-URL.onrender.com
+
+> Note: The free hosting service may take a little time to wake up after inactivity.
+
 ## Features
 
 ### 1. System Monitoring
