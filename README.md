@@ -1,6 +1,10 @@
 # InfraWatch
 ### Infrastructure Monitoring & Incident Analysis
 
+## Dashboard Preview
+
+![InfraWatch Dashboard](screenshots/dashboard.png)
+
 InfraWatch is a Linux-based infrastructure monitoring and incident analysis project built using Bash, Python, Flask and SQLite.
 
 It monitors system resources and network services, records incidents, maintains monitoring history, and provides a web dashboard for visualizing system health and diagnosing potential problems.
